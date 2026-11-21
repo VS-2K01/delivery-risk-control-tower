@@ -1,0 +1,15 @@
+# .gitleaks.toml
+# Extend the default rule set (AWS keys, GitHub tokens, private keys, ...)
+# with a rule for Databricks personal access tokens.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "databricks-pat"
+description = "Databricks personal access token"
+regex = '''dapi[0-9a-f]{32}(-\d)?'''
+keywords = ["dapi"]
+
+[allowlist]
+description = "Template file holds names only, never values"
+paths = ['''\.env\.example$''']

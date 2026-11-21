@@ -1,0 +1,52 @@
+# .pre-commit-config.yaml
+# Install once per clone:  uv run pre-commit install --install-hooks
+#                          uv run pre-commit install --hook-type commit-msg
+# Run everything:          uv run pre-commit run --all-files
+# CI runs the same file, so "passes locally" == "passes in CI".
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+        args: [--unsafe]  # allow custom tags used by some YAML (e.g., bundles)
+      - id: check-toml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: [--maxkb=1024]  # keeps Olist CSVs and model files out of git
+      - id: detect-private-key
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/sqlfluff/sqlfluff
+    rev: 4.5.0
+    hooks:
+      - id: sqlfluff-lint
+      - id: sqlfluff-fix
+        stages: [manual]  # auto-fix only when asked: pre-commit run sqlfluff-fix --hook-stage manual
+
+  - repo: https://github.com/kynan/nbstripout
+    rev: 0.9.2
+    hooks:
+      - id: nbstripout  # strips outputs so no data samples or tokens leak via notebook cells
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+        args: [--strict, feat, fix, docs, test, refactor, chore, ci, build, perf]

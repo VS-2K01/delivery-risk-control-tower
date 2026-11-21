@@ -1,0 +1,68 @@
+# pyproject.toml
+[project]
+name = "delivery-risk"
+version = "0.1.0"
+description = "Real-time late-delivery risk platform on the Olist e-commerce dataset (Kafka -> Databricks Delta -> MLflow)."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11,<3.13"
+# Runtime deps stay empty until a task needs one (pyspark arrives with O-08,
+# confluent-kafka with T-21). Each addition goes through `uv add` so the lockfile updates.
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.17",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/delivery_risk"]
+
+# ---------- ruff: lint + format ----------
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "B",       # bugbear: likely bugs
+    "UP",      # pyupgrade: modern syntax
+    "N",       # pep8-naming
+    "S",       # bandit: security (hard-coded secrets, unsafe calls)
+    "T20",     # no print(): use logging
+    "SIM",     # simplifications
+    "PTH",     # pathlib over os.path
+    "D",       # docstrings
+]
+ignore = ["D203", "D213"]  # pick one docstring style (Google-ish summary on first line)
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "D"]  # asserts are the point of tests; no docstring nagging
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+# ---------- pytest ----------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --cov=delivery_risk --cov-report=term-missing"
+markers = [
+    "integration: needs external services (Kafka, Databricks); skipped in default CI",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["delivery_risk"]

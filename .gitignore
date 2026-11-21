@@ -1,0 +1,43 @@
+# .gitignore
+# ---- secrets ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.databrickscfg
+
+# ---- data: never commit raw data, models, or checkpoints ----
+data/
+*.csv
+*.parquet
+*.zip
+checkpoints/
+mlruns/
+mlartifacts/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- notebooks / editors / OS ----
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# ---- Databricks Asset Bundles (local deploy state) ----
+.databricks/
+
+# ---- Airflow (local docker-compose runtime) ----
+airflow/logs/
+airflow/plugins/__pycache__/
